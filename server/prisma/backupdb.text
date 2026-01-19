@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model WorkFlowUser {
+  id        Int              @id @default(autoincrement())
+  userID    String           @unique
+  EUserName String?
+  TUserName String?
+  EmailName String?
+  Position  String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  flows     WorkFlowDetail[] @relation("ByUserID")
+}
+
+model WorkFlowDetail {
+  id          Int          @id @default(autoincrement())
+  role        String
+  position    String?
+  form        String?
+  userID      String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  name_en     String       @default("")
+  name_th     String       @default("")
+  userID_Flow String?      @default("")
+  email       String?
+  user        WorkFlowUser @relation("ByUserID", fields: [userID], references: [userID], onDelete: Cascade)
+}
+
+model MemoSeq {
+  id          String @id @default(cuid())
+  companyCode String @db.VarChar(10)
+  yyyymm      String @db.VarChar(6)
+  seq         Int
+
+  @@unique([companyCode, yyyymm])
+}
+
+model MemoType {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique @db.VarChar(50)
+  name      String    @db.VarChar(255)
+  isActive  Boolean   @default(true)
+  updatedAt DateTime  @updatedAt
+  memos     Memo[]
+  memoLogs  MemoLog[]
+}
+
+model Memo {
+  id                    String    @id @default(cuid())
+  typeId                Int
+  memoNo                String?   @db.VarChar(100)
+  memoDate              DateTime
+  title                 String    @db.VarChar(255)
+  //ส่วน SLA
+  sla                   String    @db.VarChar(255)
+  due_date              DateTime?
+  current_step_due_date DateTime?
+  sla_days              Float?    @default(3.0)
+  //ส่วน SLA
+
+  companyName     String?   @db.VarChar(255)
+  toText          String?   @db.VarChar(500)
+  ccText          String?   @db.VarChar(500)
+  reText          String?   @db.VarChar(500)
+  extraData       String?   @db.VarChar(Max)
+  flash_type      String?   @db.VarChar(500)
+  createdBy       String?   @db.VarChar(100)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  id_card         String?   @db.VarChar(13)
+  refDocument     String?   @db.VarChar(100)
+  status_Ememo    String?   @db.VarChar(500)
+  fromText        String?   @db.VarChar(500)
+  typesent        String?   @db.VarChar(500)
+  reffileId       String    @unique @db.VarChar(64)
+  name_approve    String?   @db.VarChar(100)
+  name_cc         String?   @db.VarChar(100)
+  name_review     String?   @db.VarChar(100)
+  remark_approve  String?   @db.Text
+  remark_review   String?   @db.Text
+  status_approve  String?   @db.VarChar(100)
+  status_cc       String?   @db.VarChar(100)
+  status_review   String?   @db.VarChar(100)
+  relation_userID String?   @db.VarChar(500)
+  remark_user     String?   @db.Text
+  remark_cc       String?   @db.Text
+  reviewText      String?   @db.VarChar(500)
+  type            MemoType  @relation(fields: [typeId], references: [id], onUpdate: NoAction)
+  logs            MemoLog[]
+
+  @@index([typeId, memoDate])
+  @@index([reffileId])
+}
+
+model MemoLog {
+  id                    String    @id @default(cuid())
+  typeId                Int
+  memoNo                String?   @db.VarChar(100)
+  memoDate              DateTime
+  title                 String    @db.VarChar(255)
+  //ส่วน SLA
+  sla                   String    @db.VarChar(255)
+  due_date              DateTime?
+  current_step_due_date DateTime?
+  sla_days              Float?    @default(3.0)
+  //ส่วน SLA
+
+  companyName     String?          @db.VarChar(255)
+  toText          String?          @db.VarChar(500)
+  fromText        String?          @db.VarChar(500)
+  ccText          String?          @db.VarChar(500)
+  reText          String?          @db.VarChar(500)
+  refDocument     String?          @db.VarChar(100)
+  id_card         String?          @db.VarChar(13)
+  status_Ememo    String?          @db.VarChar(500)
+  typesent        String?          @db.VarChar(500)
+  extraData       String?          @db.VarChar(Max)
+  flash_type      String?          @db.VarChar(500)
+  createdBy       String?          @db.VarChar(100)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  memoId          String
+  reffileId       String           @db.VarChar(64)
+  name_approve    String?          @db.VarChar(100)
+  name_cc         String?          @db.VarChar(100)
+  name_review     String?          @db.VarChar(100)
+  remark_approve  String?          @db.Text
+  remark_review   String?          @db.Text
+  status_approve  String?          @db.VarChar(100)
+  status_cc       String?          @db.VarChar(100)
+  status_review   String?          @db.VarChar(100)
+  relation_userID String?          @db.VarChar(500)
+  remark_user     String?          @db.Text
+  remark_cc       String?          @db.Text
+  reviewText      String?          @db.VarChar(500)
+  attachments     MemoAttachment[]
+  memo            Memo             @relation(fields: [memoId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  type            MemoType         @relation(fields: [typeId], references: [id], onUpdate: NoAction)
+
+  @@index([memoId])
+  @@index([reffileId])
+}
+
+model MemoAttachment {
+  id         String   @id @default(cuid())
+  filename   String   @db.NVarChar(255)
+  path       String   @db.VarChar(1024)
+  sizeBytes  Int?
+  uploadedBy String?  @db.VarChar(100)
+  uploadedAt DateTime @default(now())
+  isLog      Boolean  @default(false)
+  memoLogId  String?
+  type       String?  @db.NVarChar(100)
+  reffileId  String   @db.VarChar(64)
+  memoLog    MemoLog? @relation(fields: [memoLogId], references: [id], onUpdate: NoAction)
+
+  @@index([reffileId, isLog])
+  @@index([memoLogId])
+}

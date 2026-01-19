@@ -1,0 +1,31 @@
+/* Step ปัจจุบัน — ไฮไลท์สีฟ้าเข้ม */
+.custom-progress-steps .ant-steps-item-process .ant-steps-item-icon {
+  background-color: #1677ff !important;
+  border-color: #1677ff !important;
+  box-shadow: 0 0 6px rgba(22, 119, 255, 0.6);
+}
+
+/* ไอคอนด้านในเป็นสีขาว */
+.custom-progress-steps .ant-steps-item-process .ant-steps-icon {
+  color: #fff !important;
+}
+
+/* เส้นก่อน step ปัจจุบันให้สีเข้มขึ้น */
+.custom-progress-steps
+  .ant-steps-item-process
+  + .ant-steps-item-wait
+  .ant-steps-item-tail::after {
+  background-color: #89b6ff !important;
+  height: 3px;
+}
+
+/* Step ที่เสร็จแล้ว — เส้นสีเขียว */
+.custom-progress-steps .ant-steps-item-finish .ant-steps-item-tail::after {
+  background-color: #52c41a !important;
+  height: 3px;
+}
+
+/* ทำให้เส้นหนาขึ้นทั้งหมด */
+.custom-progress-steps .ant-steps-item-tail::after {
+  height: 3px !important;
+}
